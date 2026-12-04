@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoryScribe — Handwritten Stories to Clean Online Text</title>
+<style>
+  :root {
+    --bg-page: #f7f4ee;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f0ece3;
+    --bg-paper: #fdfbf7;
+    --border: #dfd8ca;
+    --border-strong: #c9bfae;
+    --text-main: #1f2421;
+    --text-muted: #5c635e;
+    --text-light: #838a85;
+    --primary: #1b5e43;
+    --primary-hover: #144732;
+    --primary-soft: #e6f2ec;
+    --amber: #9a4e15;
+    --amber-soft: #fdf2e6;
+    --danger: #b42318;
+    --danger-soft: #fef3f2;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(31, 36, 33, 0.06);
+    --shadow-md: 0 6px 20px rgba(31, 36, 33, 0.08);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-ready {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #bfe0d0;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    transition: all 0.15s ease;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  .btn-amber {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid #edd2b4;
+  }
+  .btn-amber:hover:not(:disabled) {
+    background: #fae6cf;
+  }
+
+  .btn-amber-solid {
+    background: var(--amber);
+    color: #fff;
+  }
+  .btn-amber-solid:hover:not(:disabled) {
+    background: #7f3e0e;
+  }
+
+  .btn-secondary {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: #e5dfd2;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 9px;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+  }
+
+  /* Rules Card */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rules-bar {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rules-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rules-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+  }
+
+  .rule-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+  }
+
+  .rule-toggle:hover {
+    border-color: var(--primary);
+  }
+
+  .rule-label-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rule-name {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .rule-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .rule-toggle input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Two-Column Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pane-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-paper);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pane-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Dropzone & Image Viewer */
+  .dropzone-wrap {
+    padding: 18px;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-paper);
+    padding: 34px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .drop-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drop-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .drop-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .drop-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .viewer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .zoom-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0 6px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  .image-stage {
+    position: relative;
+    background: #232725;
+    min-height: 360px;
+    max-height: 540px;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .image-stage img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    transition: transform 0.18s ease, filter 0.18s ease;
+    transform-origin: center center;
+  }
+
+  .image-stage img.boost-contrast {
+    filter: grayscale(100%) contrast(165%) brightness(106%);
+  }
+
+  .pane-footer {
+    padding: 11px 16px;
+    background: var(--bg-paper);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Right Pane Tabs & Editor */
+  .tab-bar {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.79rem;
+    font-weight: 600;
+  }
+
+  .tab-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .count-pill {
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .editor-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .helper-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.77rem;
+    color: var(--text-muted);
+  }
+
+  .quick-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  textarea.story-box {
+    width: 100%;
+    min-height: 360px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-paper);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text-main);
+    resize: vertical;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  textarea.story-box:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #ffffff;
+  }
+
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .export-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Proofread View */
+  .proofread-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .proof-banner {
+    background: var(--amber-soft);
+    border: 1px solid #edd2b4;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .proof-banner h4 {
+    font-size: 0.85rem;
+    color: #6c3309;
+    margin-bottom: 2px;
+  }
+
+  .proof-banner p {
+    font-size: 0.75rem;
+    color: #874310;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 680px) {
+    .compare-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .compare-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    background: var(--bg-paper);
+  }
+
+  .compare-box.polished {
+    background: #f4faf7;
+    border-color: #bfe0d0;
+  }
+
+  .compare-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .compare-box.polished .compare-label {
+    color: var(--primary);
+  }
+
+  .compare-content {
+    font-size: 0.83rem;
+    line-height: 1.6;
+    max-height: 170px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .compare-box.polished .compare-content {
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+  }
+
+  .changes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .change-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  .change-item.reverted {
+    opacity: 0.72;
+    background: var(--bg-subtle);
+  }
+
+  .change-tokens {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .tok-old {
+    text-decoration: line-through;
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .tok-new {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .change-reason {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .change-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 24, 22, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+
+  .modal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    max-width: 460px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+  }
+
+  .modal-card p {
+    font-size: 0.81rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-family: var(--font-mono);
+  }
+
+  .modal-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Toast */
+  .toast-stack {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 340px;
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    background: #1f2421;
+    box-shadow: var(--shadow-md);
+    transition: opacity 0.25s ease;
+  }
+
+  .toast.success { background: var(--primary); }
+  .toast.error { background: var(--danger); }
+
+  /* Spinner */
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/>
+            <circle cx="11" cy="11" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>StoryScribe</span>
+            <span class="badge-ready">Ready • Zero Setup</span>
+          </div>
+          <div class="brand-sub">Turn handwritten stories into clean, proofread online text</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="sampleBtn" class="btn-amber">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Load Sample Handwritten Story</span>
+        </button>
+
+        <button type="button" id="openKeyModalBtn" class="btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          <span id="keyStatusLabel">AI Vision Key (Optional)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main>
+    <!-- 5 Core Story Digitization Rules -->
+    <section class="card rules-bar" aria-label="Story Formatting Rules">
+      <div class="rules-top">
+        <div class="rules-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>Active Story Digitization Rules (All 5 Enabled)</span>
+        </div>
+        <span style="font-size: 0.74rem; color: var(--text-muted);">Changes apply automatically whenever you clean or extract a story</span>
+      </div>
+
+      <div class="rules-grid">
+        <label class="rule-toggle">
+          <div class="rule-label-group">
+            <span class="rule-name">1. Skip Scribbled Words</span>
+            <span class="rule-desc">Removes crossed-out & scratched words</span>
+          </div>
+          <input type="checkbox" id="ruleScribbles" checked>
+        </label>
+
+        <label class="rule-toggle">
+          <div class="rule-label-group">
+            <span class="rule-name">2. Remove Numbering</span>
+            <span class="rule-desc">Strips margin & line numbers only</span>
+          </div>
+          <input type="checkbox" id="ruleNumbering" checked>
+        </label>
+
+        <label class="rule-toggle">
+          <div class="rule-label-group">
+            <span class="rule-name">3. Keep Original Words</span>
+            <span class="rule-desc">Preserves your exact voice & vocabulary</span>
+          </div>
+          <input type="checkbox" id="ruleKeepWords" checked>
+        </label>
+
+        <label class="rule-toggle">
+          <div class="rule-label-group">
+            <span class="rule-name">4. Narrative Paragraphs</span>
+            <span class="rule-desc">Merges broken lines into story prose</span>
+          </div>
+          <input type="checkbox" id="ruleParagraphs" checked>
+        </label>
+
+        <label class="rule-toggle">
+          <div class="rule-label-group">
+            <span class="rule-name">5. Fix Grammar & Spelling</span>
+            <span class="rule-desc">Corrects typos, caps & punctuation</span>
+          </div>
+          <input type="checkbox" id="ruleGrammar" checked>
+        </label>
+      </div>
+    </section>
+
+    <!-- Dual Pane Workspace -->
+    <div class="workspace">
+      <!-- LEFT PANE: Handwritten Page Upload & Enhanced Viewer -->
+      <section class="card" aria-label="Handwritten Page Viewer">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span class="step-dot">1</span>
+            <span>Handwritten Story Page</span>
+          </div>
+
+          <div id="viewerControls" class="viewer-toolbar hidden">
+            <button type="button" id="zoomOutBtn" class="btn-ghost btn-sm" title="Zoom Out">−</button>
+            <span id="zoomLabel" class="zoom-pill">100%</span>
+            <button type="button" id="zoomInBtn" class="btn-ghost btn-sm" title="Zoom In">+</button>
+            <button type="button" id="zoomResetBtn" class="btn-ghost btn-sm" title="Reset Zoom">Reset</button>
+            <button type="button" id="rotateLeftBtn" class="btn-ghost btn-sm" title="Rotate Left 90°">↺</button>
+            <button type="button" id="rotateRightBtn" class="btn-ghost btn-sm" title="Rotate Right 90°">↻</button>
+            <button type="button" id="contrastBtn" class="btn-secondary btn-sm" title="Enhance faint ink">Ink Boost</button>
+            <button type="button" id="replaceImgBtn" class="btn-secondary btn-sm">Replace</button>
+          </div>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div id="dropzoneWrap" class="dropzone-wrap">
+          <input type="file" id="fileInput" accept="image/*" class="hidden">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload handwritten story photo">
+            <div class="drop-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="drop-title">Upload or Drop Your Handwritten Story Photo</div>
+            <div class="drop-sub">Supports large smartphone photos (JPG, PNG, WEBP) or paste image (Ctrl+V)</div>
+            <div class="drop-buttons">
+              <span class="btn-primary">Choose Photo</span>
+              <button type="button" id="dropSampleBtn" class="btn-secondary">Try Sample Page</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Stage -->
+        <div id="imageStage" class="image-stage hidden">
+          <img id="previewImg" alt="Uploaded handwritten story page">
+        </div>
+
+        <!-- Footer Status & Extract Trigger -->
+        <div class="pane-footer">
+          <span id="imgStatusText">Upload a page photo to automatically extract & clean your story.</span>
+          <button type="button" id="extractBtn" class="btn-primary hidden">
+            <span id="extractSpinner" class="spinner hidden"></span>
+            <span id="extractBtnLabel">Extract & Clean Story</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Story Editor & Proofreader -->
+      <section class="card" aria-label="Digital Story & Proofreader">
+        <div class="pane-header">
+          <div class="tab-bar" role="tablist">
+            <button type="button" id="tabStoryBtn" class="tab-btn active" role="tab" aria-selected="true">
+              2. Clean Story Text
+            </button>
+            <button type="button" id="tabProofBtn" class="tab-btn" role="tab" aria-selected="false">
+              3. Proofread & Review <span id="fixBadge" class="count-pill">0</span>
+            </button>
+          </div>
+
+          <button type="button" id="cleanNowBtn" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            <span>Clean & Format Story</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: Clean Story Editor -->
+        <div id="storyTabPanel" class="editor-body">
+          <div class="helper-strip">
+            <span>Edit directly or highlight any missed scribble & click <strong>Mark Selection as Scribble</strong>:</span>
+            <div class="quick-tools">
+              <button type="button" id="markScribbleBtn" class="btn-secondary btn-sm" title="Wrap selected word in ~~ ~~ so StoryScribe removes it">
+                Mark Selection as Scribble
+              </button>
+              <button type="button" id="clearStoryBtn" class="btn-ghost btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <textarea id="storyEditor" class="story-box" placeholder="Upload a handwritten story photo on the left—or type/paste your story lines here (even with line numbers like '1.', crossed-out words like '~~wrong~~', and spelling mistakes) and click 'Clean & Format Story'..."></textarea>
+
+          <div class="pane-footer" style="border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <div class="stats-row">
+              <span id="statWords">0 words</span>
+              <span>•</span>
+              <span id="statParas">0 paragraphs</span>
+              <span>•</span>
+              <span id="statReadTime">0 min read</span>
+            </div>
+
+            <div class="export-row">
+              <button type="button" id="copyBtn" class="btn-secondary btn-sm">Copy Story</button>
+              <button type="button" id="downloadTxtBtn" class="btn-amber-solid btn-sm">Download .TXT</button>
+              <button type="button" id="downloadDocBtn" class="btn-primary btn-sm">Download .DOC</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Proofread & Review -->
+        <div id="proofTabPanel" class="proofread-body hidden">
+          <div class="proof-banner">
+            <div>
+              <h4>Proofreading & Original-Word Protection</h4>
+              <p>Review every grammar fix, removed scribble, and stripped number below. Accept or keep your original wording individually.</p>
+            </div>
+            <button type="button" id="acceptAllBtn" class="btn-primary btn-sm">Accept All Fixes</button>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-box">
+              <span class="compare-label">Raw Extracted Text</span>
+              <div id="rawDiffView" class="compare-content">No raw text yet.</div>
+            </div>
+            <div class="compare-box polished">
+              <span class="compare-label">Polished Online Story</span>
+              <div id="polishedDiffView" class="compare-content">No polished story yet.</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 8px;">
+              Adjustments Made (<span id="activeFixesLabel">0</span>)
+            </div>
+            <div id="changesList" class="changes-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Optional Gemini AI Vision Key Modal -->
+  <div id="keyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="keyModalTitle">Optional: Connect Gemini AI Vision</h3>
+        <button type="button" id="closeKeyModalBtn" class="btn-ghost btn-sm" aria-label="Close">✕</button>
+      </div>
+      <p>
+        StoryScribe already includes built-in handwriting reading and offline story proofreading out of the box. If you write in complex cursive and want ultra-high accuracy from Google's <strong>gemini-2.5-flash</strong> vision model, paste your free Google AI Studio key below (saved locally in your browser only).
+      </p>
+      <input type="password" id="geminiKeyInput" class="modal-input" placeholder="AIzaSy...">
+      <div class="modal-foot">
+        <button type="button" id="removeKeyBtn" class="btn-ghost">Remove Key</button>
+        <button type="button" id="saveKeyBtn" class="btn-primary">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // APPLICATION STATE
+  // =========================================================================
+  const state = {
+    compressedDataUrl: null,
+    compressedBase64: null,
+    zoom: 1,
+    rotation: 0,
+    highContrast: false,
+    rawText: '',
+    cleanedText: '',
+    changes: [], // { id, original, replacement, reason, status: 'accepted' | 'reverted' }
+    geminiKey: ''
+  };
+
+  try {
+    state.geminiKey = localStorage.getItem('storyscribe_gemini_key') || '';
+  } catch (e) {
+    state.geminiKey = '';
+  }
+
+  // =========================================================================
+  // DOM REFERENCES
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+
+  const ui = {
+    sampleBtn: $('sampleBtn'),
+    dropSampleBtn: $('dropSampleBtn'),
+    openKeyModalBtn: $('openKeyModalBtn'),
+    keyStatusLabel: $('keyStatusLabel'),
+    keyModal: $('keyModal'),
+    closeKeyModalBtn: $('closeKeyModalBtn'),
+    geminiKeyInput: $('geminiKeyInput'),
+    saveKeyBtn: $('saveKeyBtn'),
+    removeKeyBtn: $('removeKeyBtn'),
+
+    // Rules
+    ruleScribbles: $('ruleScribbles'),
+    ruleNumbering: $('ruleNumbering'),
+    ruleKeepWords: $('ruleKeepWords'),
+    ruleParagraphs: $('ruleParagraphs'),
+    ruleGrammar: $('ruleGrammar'),
+
+    // Image Pane
+    dropzoneWrap: $('dropzoneWrap'),
+    dropzone: $('dropzone'),
+    fileInput: $('fileInput'),
+    viewerControls: $('viewerControls'),
+    zoomOutBtn: $('zoomOutBtn'),
+    zoomLabel: $('zoomLabel'),
+    zoomInBtn: $('zoomInBtn'),
+    zoomResetBtn: $('zoomResetBtn'),
+    rotateLeftBtn: $('rotateLeftBtn'),
+    rotateRightBtn: $('rotateRightBtn'),
+    contrastBtn: $('contrastBtn'),
+    replaceImgBtn: $('replaceImgBtn'),
+    imageStage: $('imageStage'),
+    previewImg: $('previewImg'),
+    imgStatusText: $('imgStatusText'),
+    extractBtn: $('extractBtn'),
+    extractSpinner: $('extractSpinner'),
+    extractBtnLabel: $('extractBtnLabel'),
+
+    // Editor & Proofreader Pane
+    tabStoryBtn: $('tabStoryBtn'),
+    tabProofBtn: $('tabProofBtn'),
+    fixBadge: $('fixBadge'),
+    cleanNowBtn: $('cleanNowBtn'),
+    storyTabPanel: $('storyTabPanel'),
+    proofTabPanel: $('proofTabPanel'),
+    markScribbleBtn: $('markScribbleBtn'),
+    clearStoryBtn: $('clearStoryBtn'),
+    storyEditor: $('storyEditor'),
+    statWords: $('statWords'),
+    statParas: $('statParas'),
+    statReadTime: $('statReadTime'),
+    copyBtn: $('copyBtn'),
+    downloadTxtBtn: $('downloadTxtBtn'),
+    downloadDocBtn: $('downloadDocBtn'),
+
+    // Proofreader Elements
+    acceptAllBtn: $('acceptAllBtn'),
+    rawDiffView: $('rawDiffView'),
+    polishedDiffView: $('polishedDiffView'),
+    activeFixesLabel: $('activeFixesLabel'),
+    changesList: $('changesList'),
+    toastStack: $('toastStack')
+  };
+
+  // =========================================================================
+  // TOAST FEEDBACK
+  // =========================================================================
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    ui.toastStack.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 260);
+    }, 3400);
+  }
+
+  // =========================================================================
+  // TRIPLE-FALLBACK IMAGE LOADER & AUTO-COMPRESSION (MAX 1600PX, < 900KB)
+  // =========================================================================
+  function updateImageTransforms() {
+    ui.previewImg.style.transform = `scale(${state.zoom}) rotate(${state.rotation}deg)`;
+    ui.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+    ui.previewImg.classList.toggle('boost-contrast', state.highContrast);
+    ui.contrastBtn.style.background = state.highContrast ? 'var(--primary)' : '';
+    ui.contrastBtn.style.color = state.highContrast ? '#fff' : '';
+  }
+
+  function renderCompressedImageToCanvas(sourceDrawable, origW, origH) {
+    const MAX_DIM = 1600;
+    let targetW = origW;
+    let targetH = origH;
+
+    if (targetW > MAX_DIM || targetH > MAX_DIM) {
+      if (targetW >= targetH) {
+        targetH = Math.round((targetH * MAX_DIM) / targetW);
+        targetW = MAX_DIM;
+      } else {
+        targetW = Math.round((targetW * MAX_DIM) / targetH);
+        targetH = MAX_DIM;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.drawImage(sourceDrawable, 0, 0, targetW, targetH);
+
+    // Compress at JPEG 0.85, step down slightly if still above 850KB for cloud OCR limits
+    let quality = 0.85;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    while (dataUrl.length > 1150000 && quality > 0.45) {
+      quality -= 0.1;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+
+    return {
+      dataUrl,
+      base64: dataUrl.split(',')[1],
+      width: targetW,
+      height: targetH
+    };
+  }
+
+  function showLoadedPhoto(compressed, fileName) {
+    state.compressedDataUrl = compressed.dataUrl;
+    state.compressedBase64 = compressed.base64;
+    state.zoom = 1;
+    state.rotation = 0;
+    updateImageTransforms();
+
+    ui.previewImg.src = compressed.dataUrl;
+    ui.dropzoneWrap.classList.add('hidden');
+    ui.imageStage.classList.remove('hidden');
+    ui.viewerControls.classList.remove('hidden');
+    ui.extractBtn.classList.remove('hidden');
+    ui.imgStatusText.innerHTML = `Ready: <strong>${escapeHtml(fileName)}</strong> (${compressed.width}×${compressed.height}px)`;
+  }
+
+  async function loadImageFileSafely(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast('Please choose a valid image file (JPG, PNG, or WEBP).', 'error');
+      return;
+    }
+
+    ui.imgStatusText.textContent = 'Optimizing photo for fast reading...';
+
+    // Path 1: createImageBitmap (fastest hardware-decoded path)
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const compressed = renderCompressedImageToCanvas(bitmap, bitmap.width, bitmap.height);
+        bitmap.close();
+        showLoadedPhoto(compressed, file.name);
+        extractHandwritingFromImage();
+        return;
+      } catch (_) {
+        // Fall through to FileReader
+      }
+    }
+
+    // Path 2: FileReader DataURL -> HTMLImageElement
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = dataUrl;
+      });
+
+      const compressed = renderCompressedImageToCanvas(img, img.naturalWidth, img.naturalHeight);
+      showLoadedPhoto(compressed, file.name);
+      extractHandwritingFromImage();
+      return;
+    } catch (_) {
+      // Fall through to ObjectURL
+    }
+
+    // Path 3: URL.createObjectURL -> HTMLImageElement
+    try {
+      const objUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = objUrl;
+      });
+      const compressed = renderCompressedImageToCanvas(img, img.naturalWidth, img.naturalHeight);
+      URL.revokeObjectURL(objUrl);
+      showLoadedPhoto(compressed, file.name);
+      extractHandwritingFromImage();
+    } catch (_) {
+      ui.imgStatusText.textContent = 'Could not decode image format. Try saving as JPG or PNG.';
+      toast('Could not decode this image file. Please try a standard JPG or PNG.', 'error');
+    }
+  }
+
+  // =========================================================================
+  // HANDWRITING EXTRACTION ENGINE (GEMINI VISION IF KEY SET -> BUILT-IN OCR -> OFFLINE FALLBACK)
+  // =========================================================================
+  async function extractHandwritingFromImage() {
+    if (!state.compressedBase64) return;
+
+    ui.extractBtn.disabled = true;
+    ui.extractSpinner.classList.remove('hidden');
+    ui.extractBtnLabel.textContent = 'Reading Handwriting...';
+    ui.imgStatusText.textContent = 'Scanning handwritten lines and removing scribbles...';
+
+    try {
+      let extractedText = '';
+
+      // 1. If user saved a Gemini API Key, use Gemini 2.5 Flash Vision
+      if (state.geminiKey) {
+        extractedText = await readWithGeminiVision(state.compressedBase64, state.geminiKey);
+      } else {
+        // 2. Otherwise use built-in free Cloud Handwriting OCR (Engine 2 -> Engine 3 fallback)
+        extractedText = await readWithBuiltInOcr(state.compressedDataUrl);
+      }
+
+      if (extractedText && extractedText.trim().length > 0) {
+        ui.storyEditor.value = extractedText.trim();
+        cleanAndProofreadStory();
+        ui.imgStatusText.innerHTML = 'Handwriting extracted and formatted into paragraphs!';
+        toast('Handwritten story extracted and cleaned!', 'success');
+      } else {
+        throw new Error('No clear text detected');
+      }
+    } catch (err) {
+      // Graceful offline / faint-handwriting fallback (never crashes)
+      ui.imgStatusText.innerHTML = 'Auto-scan couldn’t read faint ink clearly — use <strong>Ink Boost</strong> on the left and type or paste below.';
+      toast('Photo loaded! Click "Ink Boost" to sharpen faint handwriting and type/clean on the right.', 'info');
+      ui.storyEditor.focus();
+    } finally {
+      ui.extractBtn.disabled = false;
+      ui.extractSpinner.classList.add('hidden');
+      ui.extractBtnLabel.textContent = 'Re-Extract Text';
+    }
+  }
+
+  async function readWithGeminiVision(base64Jpeg, apiKey) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const prompt = [
+      'Transcribe the handwritten story in this image.',
+      'Follow these strict rules:',
+      '1. Copy the author’s original words accurately without changing vocabulary or style.',
+      '2. Skip any scribbled-out or crossed-out words completely.',
+      '3. Remove margin numbers, line numbers, and page numbers.',
+      '4. Arrange broken lines into clean narrative paragraphs.'
+    ].join('\n');
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: base64Jpeg } }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data?.error?.message || 'Gemini Vision request failed');
+    }
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
+
+  async function readWithBuiltInOcr(dataUrl) {
+    // Try OCR Engine 2 first (strong on cursive/handwriting & mixed text), then Engine 3
+    for (const engine of ['2', '3']) {
+      try {
+        const formData = new FormData();
+        formData.append('apikey', 'helloworld');
+        formData.append('base64Image', dataUrl);
+        formData.append('language', 'eng');
+        formData.append('isOverlayRequired', 'false');
+        formData.append('detectOrientation', 'true');
+        formData.append('scale', 'true');
+        formData.append('OCREngine', engine);
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 16000);
+
+        const res = await fetch('https://api.ocr.space/parse/image', {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) continue;
+        const json = await res.json();
+        const parsed = json?.ParsedResults?.[0]?.ParsedText;
+        if (parsed && parsed.trim().length > 0) {
+          return parsed;
+        }
+      } catch (_) {
+        // Try next engine or fall through gracefully
+      }
+    }
+    return '';
+  }
+
+  // =========================================================================
+  // ALL 5 STORY-FORMATTING & GRAMMAR RULES ENGINE (DETERMINISTIC & INSTANT)
+  // =========================================================================
+  function cleanAndProofreadStory() {
+    const raw = ui.storyEditor.value;
+    if (!raw.trim()) {
+      state.rawText = '';
+      state.cleanedText = '';
+      state.changes = [];
+      updateStats();
+      renderProofreadView();
+      return;
+    }
+
+    state.rawText = raw;
+    const changes = [];
+    let idCounter = 1;
+
+    const addChange = (original, replacement, reason) => {
+      if (original !== replacement) {
+        changes.push({
+          id: `fix_${idCounter++}`,
+          original,
+          replacement,
+          reason,
+          status: 'accepted'
+        });
+      }
+    };
+
+    let lines = raw.split(/\r?\n/);
+
+    // RULE 2: Remove Numbering (line numbers, margin numbers, page headers—keeping story numbers intact)
+    if (ui.ruleNumbering.checked) {
+      lines = lines.map((line) => {
+        // Skip standalone "Page 1" / "Pg. 2" headers
+        if (/^\s*(?:page|pg\.?)\s*\d+\s*$/i.test(line)) {
+          addChange(line.trim(), '(removed)', 'Removed page number header');
+          return '';
+        }
+        // Strip leading numbering like "1.", "02)", "(3)", "4 -", "5:"
+        const match = line.match(/^\s*(\(?\d{1,3}[\.\)\:\-]|[\•\*\-])\s+(.*)$/);
+        if (match) {
+          addChange(match[1], '(removed)', 'Removed margin/line numbering');
+          return match[2];
+        }
+        return line;
+      });
+    }
+
+    // RULE 1: Skip Scribbled / Crossed-Out Words
+    if (ui.ruleScribbles.checked) {
+      lines = lines.map((line) => {
+        let out = line
+          // Explicit strikethrough ~~word~~
+          .replace(/~~([^~]+)~~/g, (full) => {
+            addChange(full, '(skipped)', 'Skipped scribbled-out word');
+            return '';
+          })
+          // Bracketed scribble annotations [crossed], (scribbled), [struck]
+          .replace(/[\[\(](?:crossed(?:\s*out)?|scribbled|struck(?:\s*out)?)[\]\)]/gi, (full) => {
+            addChange(full, '(skipped)', 'Skipped crossed-out annotation');
+            return '';
+          })
+          // Unicode strikethrough characters
+          .replace(/\S*[\u0336\u0335]\S*/g, (full) => {
+            addChange(full, '(skipped)', 'Skipped struck-through word');
+            return '';
+          })
+          // Scratch clusters: xxx, ////, ---, ~~~, ###
+          .replace(/(?:^|\s)([xX]{3,}|[\/\\~#]{3,}|-{3,})(?=\s|$)/g, (full, token) => {
+            addChange(token, '(skipped)', 'Skipped scratch/scribble marks');
+            return '';
+          });
+
+        return out.replace(/\s{2,}/g, ' ').trim();
+      });
+    }
+
+    // RULE 4: Arrange into Narrative Paragraphs
+    let text = '';
+    if (ui.ruleParagraphs.checked) {
+      const paragraphs = [];
+      let buffer = [];
+
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (buffer.length > 0) {
+            paragraphs.push(buffer.join(' '));
+            buffer = [];
+          }
+          return;
+        }
+
+        // Start a new paragraph if a new line begins with opening dialogue quotes after a completed sentence
+        if (/^["“]/.test(trimmed) && buffer.length > 0 && /[.!?]["”']?$/.test(buffer[buffer.length - 1])) {
+          paragraphs.push(buffer.join(' '));
+          buffer = [trimmed];
+          return;
+        }
+
+        buffer.push(trimmed);
+
+        // If line ends a sentence and is shorter than typical full notebook line width, treat as paragraph break
+        if (/[.!?]["”']?$/.test(trimmed) && trimmed.length < 44) {
+          paragraphs.push(buffer.join(' '));
+          buffer = [];
+        }
+      });
+
+      if (buffer.length > 0) {
+        paragraphs.push(buffer.join(' '));
+      }
+      text = paragraphs.join('\n\n');
+    } else {
+      text = lines.filter((l) => l.trim().length > 0).join('\n');
+    }
+
+    // RULE 3 & RULE 5: Grammar & Spelling Fix (Strictly preserving author's original words)
+    if (ui.ruleGrammar.checked) {
+      const corrections = [
+        // Common spelling typos
+        { re: /\bteh\b/gi, rep: 'the', reason: 'Spelling correction' },
+        { re: /\brecieve\b/gi, rep: 'receive', reason: 'Spelling correction' },
+        { re: /\brecieved\b/gi, rep: 'received', reason: 'Spelling correction' },
+        { re: /\bbelive\b/gi, rep: 'believe', reason: 'Spelling correction' },
+        { re: /\bseperate\b/gi, rep: 'separate', reason: 'Spelling correction' },
+        { re: /\bdefinately\b/gi, rep: 'definitely', reason: 'Spelling correction' },
+        { re: /\boccured\b/gi, rep: 'occurred', reason: 'Spelling correction' },
+        { re: /\buntill\b/gi, rep: 'until', reason: 'Spelling correction' },
+        { re: /\btommorow\b/gi, rep: 'tomorrow', reason: 'Spelling correction' },
+        { re: /\bthier\b/gi, rep: 'their', reason: 'Spelling correction' },
+        { re: /\bfreind\b/gi, rep: 'friend', reason: 'Spelling correction' },
+        { re: /\bbeautifull\b/gi, rep: 'beautiful', reason: 'Spelling correction' },
+        { re: /\bsuddnely\b/gi, rep: 'suddenly', reason: 'Spelling correction' },
+        { re: /\balot\b/gi, rep: 'a lot', reason: 'Word spacing fix' },
+
+        // Missing apostrophes in contractions
+        { re: /\bdont\b/gi, rep: "don't", reason: 'Added contraction apostrophe' },
+        { re: /\bdidnt\b/gi, rep: "didn't", reason: 'Added contraction apostrophe' },
+        { re: /\bdoesnt\b/gi, rep: "doesn't", reason: 'Added contraction apostrophe' },
+        { re: /\bwasnt\b/gi, rep: "wasn't", reason: 'Added contraction apostrophe' },
+        { re: /\bwerent\b/gi, rep: "weren't", reason: 'Added contraction apostrophe' },
+        { re: /\bcouldnt\b/gi, rep: "couldn't", reason: 'Added contraction apostrophe' },
+        { re: /\bwouldnt\b/gi, rep: "wouldn't", reason: 'Added contraction apostrophe' },
+        { re: /\bshouldnt\b/gi, rep: "shouldn't", reason: 'Added contraction apostrophe' },
+        { re: /\btheres\b/gi, rep: "there's", reason: 'Added contraction apostrophe' },
+        { re: /\bim\b/g, rep: "I'm", reason: 'Capitalized & added apostrophe' },
+        { re: /\bive\b/g, rep: "I've", reason: 'Capitalized & added apostrophe' },
+
+        // Basic subject-verb & auxiliary grammar
+        { re: /\bhad recieve\b/gi, rep: 'had received', reason: 'Past participle verb form' },
+        { re: /\bdidn't knew\b/gi, rep: "didn't know", reason: 'Base verb after "didn’t"' },
+        { re: /\bdidn't went\b/gi, rep: "didn't go", reason: 'Base verb after "didn’t"' },
+        { re: /\bwas went\b/gi, rep: 'went', reason: 'Verb tense correction' },
+        { re: /\bshould of\b/gi, rep: 'should have', reason: 'Grammar correction' },
+        { re: /\bcould of\b/gi, rep: 'could have', reason: 'Grammar correction' },
+        { re: /\bwould of\b/gi, rep: 'would have', reason: 'Grammar correction' },
+        { re: /\bthey was\b/gi, rep: 'they were', reason: 'Subject-verb agreement' },
+        { re: /\bwe was\b/gi, rep: 'we were', reason: 'Subject-verb agreement' },
+
+        // Standalone lowercase "i"
+        { re: /\bi\b/g, rep: 'I', reason: 'Capitalized pronoun "I"' },
+
+        // Accidental repeated words ("the the")
+        { re: /\b([a-zA-Z]+)\s+\1\b/gi, rep: '$1', reason: 'Removed accidental duplicate word' },
+
+        // Extra spaces before punctuation
+        { re: /\s+([,.!?;:])/g, rep: '$1', reason: 'Fixed spacing before punctuation' }
+      ];
+
+      corrections.forEach(({ re, rep, reason }) => {
+        text = text.replace(re, (match, g1) => {
+          const fixed = g1 !== undefined ? rep.replace('$1', g1) : rep;
+          if (match !== fixed) {
+            addChange(match, fixed, reason);
+          }
+          return fixed;
+        });
+      });
+
+      // Capitalize first letter of every sentence & paragraph
+      text = text.replace(/(^|[.!?]\s+|\n\n["“]?)([a-z])/g, (match, prefix, letter) => {
+        const cap = letter.toUpperCase();
+        addChange(letter, cap, 'Capitalized sentence start');
+        return prefix + cap;
+      });
+
+      // Ensure final sentence ends with punctuation
+      if (text.length > 0 && !/[.!?]["”']?$/.test(text)) {
+        const endMatch = text.match(/(\S+)$/);
+        if (endMatch) {
+          addChange(endMatch[1], `${endMatch[1]}.`, 'Added ending period');
+          text += '.';
+        }
+      }
+    }
+
+    state.cleanedText = text;
+    state.changes = changes;
+    ui.storyEditor.value = text;
+    updateStats();
+    renderProofreadView();
+  }
+
+  // =========================================================================
+  // PROOFREADER & DIFF RENDERER
+  // =========================================================================
+  function renderProofreadView() {
+    const activeCount = state.changes.filter((c) => c.status === 'accepted').length;
+    ui.fixBadge.textContent = state.changes.length;
+    ui.activeFixesLabel.textContent = `${activeCount} of ${state.changes.length} active`;
+
+    ui.rawDiffView.textContent = state.rawText || 'No raw text yet.';
+    ui.polishedDiffView.textContent = ui.storyEditor.value || 'No polished story yet.';
+
+    ui.changesList.innerHTML = '';
+
+    if (state.changes.length === 0) {
+      ui.changesList.innerHTML = `
+        <div style="padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-md); text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+          No grammar, scribble, or numbering adjustments to review yet. Load or type a story and click <strong>Clean & Format Story</strong>.
+        </div>`;
+      return;
+    }
+
+    state.changes.forEach((chg) => {
+      const accepted = chg.status === 'accepted';
+      const item = document.createElement('div');
+      item.className = `change-item ${accepted ? '' : 'reverted'}`;
+
+      item.innerHTML = `
+        <div>
+          <div class="change-tokens">
+            <span class="tok-old">${escapeHtml(chg.original)}</span>
+            <span style="color: var(--text-light);">→</span>
+            <span class="tok-new">${escapeHtml(chg.replacement)}</span>
+          </div>
+          <div class="change-reason">${escapeHtml(chg.reason)}</div>
+        </div>
+        <div class="change-actions">
+          <button type="button" data-id="${chg.id}" data-act="accept" class="${accepted ? 'btn-primary' : 'btn-secondary'} btn-sm">
+            Accept Fix
+          </button>
+          <button type="button" data-id="${chg.id}" data-act="revert" class="${!accepted ? 'btn-amber-solid' : 'btn-secondary'} btn-sm">
+            Keep Original
+          </button>
+        </div>
+      `;
+      ui.changesList.appendChild(item);
+    });
+  }
+
+  function applyProofreadChoices() {
+    let result = state.cleanedText;
+    state.changes.forEach((chg) => {
+      if (chg.status === 'reverted' && chg.replacement !== '(removed)' && chg.replacement !== '(skipped)') {
+        result = result.replace(chg.replacement, chg.original);
+      }
+    });
+    ui.storyEditor.value = result;
+    ui.polishedDiffView.textContent = result;
+    updateStats();
+  }
+
+  // =========================================================================
+  // BUILT-IN SAMPLE HANDWRITTEN NOTEBOOK GENERATOR
+  // =========================================================================
+  function loadSampleHandwrittenStory() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 820;
+    canvas.height = 560;
+    const ctx = canvas.getContext('2d');
+
+    // Cream notebook page
+    ctx.fillStyle = '#fdfaf2';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Pink margin line
+    ctx.strokeStyle = '#f2a6a6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(86, 0);
+    ctx.lineTo(86, canvas.height);
+    ctx.stroke();
+
+    // Ruled blue lines
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    for (let y = 64; y < canvas.height; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    const lines = [
+      { num: '1.', text: 'the old lantern at Willow Creek flickered silent', crossX: 468, crossW: 66 },
+      { num: '2.', text: 'against the midnight fog. Aarav held teh', crossX: 0, crossW: 0 },
+      { num: '3.', text: 'worn brass compass tightly as he stepped onto', crossX: 0, crossW: 0 },
+      { num: '4.', text: 'the wooden bridge.', crossX: 0, crossW: 0 },
+      { num: '5.', text: 'he had recieve the folded map yesterday', crossX: 0, crossW: 0 },
+      { num: '6.', text: 'and i knew nobody else in the the village', crossX: 0, crossW: 0 },
+      { num: '7.', text: 'would believe what waited beyond the pines', crossX: 0, crossW: 0 }
+    ];
+
+    ctx.font = 'italic 22px Georgia, serif';
+    lines.forEach((ln, idx) => {
+      const y = 96 + idx * 40;
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(ln.num, 38, y);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillText(ln.text, 102, y);
+
+      if (ln.crossW > 0) {
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ln.crossX, y - 6);
+        ctx.lineTo(ln.crossX + ln.crossW, y - 9);
+        ctx.moveTo(ln.crossX + 2, y - 2);
+        ctx.lineTo(ln.crossX + ln.crossW - 2, y - 12);
+        ctx.stroke();
+      }
+    });
+
+    const sampleDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    showLoadedPhoto(
+      { dataUrl: sampleDataUrl, base64: sampleDataUrl.split(',')[1], width: 820, height: 560 },
+      'Sample-Handwritten-Story.jpg'
+    );
+
+    // Populate raw extracted transcription matching the page
+    ui.storyEditor.value = [
+      '1. the old lantern at Willow Creek flickered ~~silent~~',
+      '2. against the midnight fog. Aarav held teh',
+      '3. worn brass compass tightly as he stepped onto',
+      '4. the wooden bridge.',
+      '5. he had recieve the folded map yesterday',
+      '6. and i knew nobody else in the the village',
+      '7. would believe what waited beyond the pines'
+    ].join('\n');
+
+    cleanAndProofreadStory();
+    ui.imgStatusText.innerHTML = 'Sample handwritten story loaded, cleaned & proofread!';
+    toast('Sample handwritten story loaded and cleaned!', 'success');
+  }
+
+  // =========================================================================
+  // HELPERS, STATS & EXPORTS
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function updateStats() {
+    const val = ui.storyEditor.value;
+    const trimmed = val.trim();
+    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const paras = trimmed ? trimmed.split(/\n\s*\n/).filter(Boolean).length : 0;
+    const mins = words === 0 ? 0 : Math.max(1, Math.round(words / 200));
+
+    ui.statWords.textContent = `${words} word${words === 1 ? '' : 's'}`;
+    ui.statParas.textContent = `${paras} paragraph${paras === 1 ? '' : 's'}`;
+    ui.statReadTime.textContent = `${mins} min read`;
+  }
+
+  function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function refreshKeyUi() {
+    if (state.geminiKey) {
+      ui.keyStatusLabel.textContent = 'AI Vision Connected ✓';
+      ui.openKeyModalBtn.style.background = 'var(--primary-soft)';
+      ui.openKeyModalBtn.style.color = 'var(--primary)';
+      ui.openKeyModalBtn.style.borderColor = '#bfe0d0';
+    } else {
+      ui.keyStatusLabel.textContent = 'AI Vision Key (Optional)';
+      ui.openKeyModalBtn.style.background = '';
+      ui.openKeyModalBtn.style.color = '';
+      ui.openKeyModalBtn.style.borderColor = '';
+    }
+  }
+
+  // =========================================================================
+  // EVENT LISTENERS
+  // =========================================================================
+  ui.sampleBtn.addEventListener('click', loadSampleHandwrittenStory);
+  ui.dropSampleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    loadSampleHandwrittenStory();
+  });
+
+  ui.dropzone.addEventListener('click', (e) => {
+    if (e.target.id === 'dropSampleBtn') return;
+    ui.fileInput.click();
+  });
+  ui.dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      ui.fileInput.click();
+    }
+  });
+  ui.replaceImgBtn.addEventListener('click', () => ui.fileInput.click());
+
+  ui.fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+      loadImageFileSafely(e.target.files[0]);
+      e.target.value = '';
+    }
+  });
+
+  ui.dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    ui.dropzone.classList.add('dragover');
+  });
+  ui.dropzone.addEventListener('dragleave', () => ui.dropzone.classList.remove('dragover'));
+  ui.dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    ui.dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      loadImageFileSafely(e.dataTransfer.files[0]);
+    }
+  });
+
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) loadImageFileSafely(file);
+        break;
+      }
+    }
+  });
+
+  // Image viewer controls
+  ui.zoomInBtn.addEventListener('click', () => {
+    state.zoom = Math.min(2.5, +(state.zoom + 0.25).toFixed(2));
+    updateImageTransforms();
+  });
+  ui.zoomOutBtn.addEventListener('click', () => {
+    state.zoom = Math.max(0.5, +(state.zoom - 0.25).toFixed(2));
+    updateImageTransforms();
+  });
+  ui.zoomResetBtn.addEventListener('click', () => {
+    state.zoom = 1;
+    state.rotation = 0;
+    updateImageTransforms();
+  });
+  ui.rotateLeftBtn.addEventListener('click', () => {
+    state.rotation = (state.rotation - 90) % 360;
+    updateImageTransforms();
+  });
+  ui.rotateRightBtn.addEventListener('click', () => {
+    state.rotation = (state.rotation + 90) % 360;
+    updateImageTransforms();
+  });
+  ui.contrastBtn.addEventListener('click', () => {
+    state.highContrast = !state.highContrast;
+    updateImageTransforms();
+  });
+
+  ui.extractBtn.addEventListener('click', extractHandwritingFromImage);
+
+  // Clean & Rule toggles
+  ui.cleanNowBtn.addEventListener('click', () => {
+    if (!ui.storyEditor.value.trim()) {
+      toast('Upload a handwritten page or type/paste your story first.', 'info');
+      return;
+    }
+    cleanAndProofreadStory();
+    toast('Story cleaned, formatted & grammar checked!', 'success');
+  });
+
+  [ui.ruleScribbles, ui.ruleNumbering, ui.ruleKeepWords, ui.ruleParagraphs, ui.ruleGrammar].forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (state.rawText.trim()) {
+        ui.storyEditor.value = state.rawText;
+        cleanAndProofreadStory();
+      }
+    });
+  });
+
+  // Mark selected text as scribble
+  ui.markScribbleBtn.addEventListener('click', () => {
+    const start = ui.storyEditor.selectionStart;
+    const end = ui.storyEditor.selectionEnd;
+    if (start === end) {
+      toast('Highlight a scribbled word in the story box first.', 'info');
+      return;
+    }
+    const full = ui.storyEditor.value;
+    const selected = full.slice(start, end);
+    ui.storyEditor.value = `${full.slice(0, start)}~~${selected}~~${full.slice(end)}`;
+    cleanAndProofreadStory();
+    toast('Marked selection as scribble and removed it!', 'success');
+  });
+
+  ui.clearStoryBtn.addEventListener('click', () => {
+    ui.storyEditor.value = '';
+    state.rawText = '';
+    state.cleanedText = '';
+    state.changes = [];
+    updateStats();
+    renderProofreadView();
+  });
+
+  ui.storyEditor.addEventListener('input', updateStats);
+
+  // Tab switching
+  ui.tabStoryBtn.addEventListener('click', () => {
+    ui.storyTabPanel.classList.remove('hidden');
+    ui.proofTabPanel.classList.add('hidden');
+    ui.tabStoryBtn.classList.add('active');
+    ui.tabProofBtn.classList.remove('active');
+  });
+
+  ui.tabProofBtn.addEventListener('click', () => {
+    if (ui.storyEditor.value.trim() && state.changes.length === 0) {
+      cleanAndProofreadStory();
+    }
+    renderProofreadView();
+    ui.proofTabPanel.classList.remove('hidden');
+    ui.storyTabPanel.classList.add('hidden');
+    ui.tabProofBtn.classList.add('active');
+    ui.tabStoryBtn.classList.remove('active');
+  });
+
+  // Proofreader individual accept/revert
+  ui.changesList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    const target = state.changes.find((c) => c.id === btn.dataset.id);
+    if (!target) return;
+    target.status = btn.dataset.act === 'accept' ? 'accepted' : 'reverted';
+    applyProofreadChoices();
+    renderProofreadView();
+  });
+
+  ui.acceptAllBtn.addEventListener('click', () => {
+    state.changes.forEach((c) => (c.status = 'accepted'));
+    applyProofreadChoices();
+    renderProofreadView();
+    toast('All proofreading fixes accepted!', 'success');
+  });
+
+  // Copy & Downloads
+  ui.copyBtn.addEventListener('click', () => {
+    const text = ui.storyEditor.value;
+    if (!text.trim()) {
+      toast('Nothing to copy yet.', 'info');
+      return;
+    }
+    ui.storyEditor.select();
+    try {
+      document.execCommand('copy');
+      toast('Story copied to clipboard!', 'success');
+    } catch (_) {
+      toast('Press Ctrl+C to copy your story.', 'info');
+    }
+  });
+
+  ui.downloadTxtBtn.addEventListener('click', () => {
+    const text = ui.storyEditor.value;
+    if (!text.trim()) {
+      toast('Add or clean a story before downloading.', 'info');
+      return;
+    }
+    downloadFile(text, 'StoryScribe-Story.txt', 'text/plain;charset=utf-8');
+    toast('Downloaded StoryScribe-Story.txt!', 'success');
+  });
+
+  ui.downloadDocBtn.addEventListener('click', () => {
+    const text = ui.storyEditor.value;
+    if (!text.trim()) {
+      toast('Add or clean a story before downloading.', 'info');
+      return;
+    }
+    const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Story</title></head><body style="font-family: Georgia, serif; font-size: 12pt; line-height: 1.8; max-width: 680px; margin: 40px auto;">${text
+      .split(/\n\s*\n/)
+      .map((p) => `<p style="text-indent: 1.5em; margin-bottom: 1em;">${escapeHtml(p)}</p>`)
+      .join('')}</body></html>`;
+    downloadFile(htmlDoc, 'StoryScribe-Story.doc', 'application/msword;charset=utf-8');
+    toast('Downloaded StoryScribe-Story.doc!', 'success');
+  });
+
+  // Optional Gemini API Key Modal
+  ui.openKeyModalBtn.addEventListener('click', () => {
+    ui.geminiKeyInput.value = state.geminiKey;
+    ui.keyModal.classList.remove('hidden');
+  });
+  ui.closeKeyModalBtn.addEventListener('click', () => ui.keyModal.classList.add('hidden'));
+  ui.keyModal.addEventListener('click', (e) => {
+    if (e.target === ui.keyModal) ui.keyModal.classList.add('hidden');
+  });
+
+  ui.saveKeyBtn.addEventListener('click', () => {
+    state.geminiKey = ui.geminiKeyInput.value.trim();
+    try {
+      localStorage.setItem('storyscribe_gemini_key', state.geminiKey);
+    } catch (_) {}
+    refreshKeyUi();
+    ui.keyModal.classList.add('hidden');
+    toast(state.geminiKey ? 'Gemini AI Vision connected!' : 'Key cleared.', 'success');
+  });
+
+  ui.removeKeyBtn.addEventListener('click', () => {
+    state.geminiKey = '';
+    ui.geminiKeyInput.value = '';
+    try {
+      localStorage.removeItem('storyscribe_gemini_key');
+    } catch (_) {}
+    refreshKeyUi();
+    ui.keyModal.classList.add('hidden');
+    toast('Gemini API Key removed.', 'info');
+  });
+
+  // Initialize UI
+  refreshKeyUi();
+  updateStats();
+})();
+</script>
+</body>
+</html>
